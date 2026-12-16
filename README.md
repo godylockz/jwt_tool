@@ -1,7 +1,7 @@
 # The JSON Web Token Toolkit v2
 >*jwt_tool.py* is a toolkit for validating, forging, scanning and tampering JWTs (JSON Web Tokens).  
 
-![jwt_tool version](https://img.shields.io/badge/version-v2.2.6-blue) ![python version](https://img.shields.io/badge/python-v3.6+-green)
+![jwt_tool version](https://img.shields.io/badge/version-v2.3.0-blue) ![python version](https://img.shields.io/badge/python-v3.6+-green)
 
 ![logo](https://user-images.githubusercontent.com/19988419/100555535-18598280-3294-11eb-80ed-ca5a0c3455d6.png)
 
@@ -13,6 +13,7 @@ Its functionality includes:
   * (CVE-2018-0114) ***Key injection*** vulnerability
   * (CVE-2019-20933/CVE-2020-28637) ***Blank password*** vulnerability
   * (CVE-2020-28042) ***Null signature*** vulnerability
+  * (CVE-2022-21449) ***Psychic Signature*** ECDSA vulnerability
 * Scanning for misconfigurations or known weaknesses
 * Fuzzing claim values to provoke unexpected behaviours
 * Testing the validity of a secret/key file/Public Key/JWKS key
@@ -20,6 +21,7 @@ Its functionality includes:
 * Forging new token header and payload contents and creating a new signature with the **key** or via another attack method
 * Timestamp tampering
 * RSA and ECDSA key generation, and reconstruction (from JWKS files)
+* Rate-limiting for all attacks
 * ...and lots more!
 
 ---
@@ -38,11 +40,12 @@ This tool is written natively in **Python 3** (version 3.6+) using the common li
 ---
 
 ## Installation
+
 Installation is just a case of downloading the `jwt_tool.py` file (or `git clone` the repo).  
 (`chmod` the file too if you want to add it to your *$PATH* and call it from anywhere.)
 
 `$ git clone https://github.com/ticarpi/jwt_tool`  
-`$ python3 -m pip install termcolor cprint pycryptodomex requests`  
+`$ python3 -m pip install -r requirements.txt`
 
 On first run the tool will generate a config file, some utility files, logfile, and a set of Public and Private keys in various formats.  
 
@@ -83,6 +86,8 @@ Some options such as Verifying tokens require additional parameters/files to be 
 All modes now allow for sending the token directly to an application.  
 You need to specify:  
 * target URL (-t)
+* instead of a target URL, use `-r request.txt` to load the method, URL, headers, cookies, and POST data from an HTTP request file. Relative targets use HTTPS unless `-i` selects HTTP
+* `-rt 60` limits sending to 60 requests per minute
 * a request header (-rh) or request cookies (-rc) that are needed by the application (***at least one must contain the token***)
 * (optional) any POST data (where the request is a POST)
 * (optional) any additional jwt_tool options, such as modes or tampering/injection options  
